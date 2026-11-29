@@ -164,13 +164,24 @@ export function collideBoxEdges(bodies) {
       [p[2], p[3]],
       [p[3], p[0]],
     ];
+    // EXP4: snapshot all four edge endpoints ONCE, before any particle is
+    // processed against this body. The two-sided push moves the shared
+    // endpoints, so the second corner processed against the same edge used
+    // to see a moved endpoint and get a smaller push (measured: in the
+    // first collision pass the right bottom corner is pushed up 1.875px
+    // while the left gets 1.406px — a 0.47px difference that seeds a
+    // -0.82deg tilt, which the solver then amplifies until the stack tips
+    // off). With the snapshot every particle is pushed from the same edge
+    // geometry, so symmetric contacts stay symmetric. The live endpoints
+    // still move (the edge still sags); only the push computation is frozen.
+    const snaps = edges.map(([a, c]) => [a, c, a.x, a.y, c.x, c.y]);
     for (const other of bodies) {
       if (other === b) continue;
       for (const q of other.parts) {
         if (q.pinned) continue;
-        for (const [a, c] of edges) {
-          const ex = c.x - a.x;
-          const ey = c.y - a.y;
+        for (const [a, c, sax, say, scx, scy] of snaps) {
+          const ex = scx - sax;
+          const ey = scy - say;
           const len2 = ex * ex + ey * ey;
           if (len2 === 0) continue;
           // Outward normal of this edge (winding p0->p1->p2->p3, so
@@ -180,10 +191,10 @@ export function collideBoxEdges(bodies) {
           const elen = Math.sqrt(len2);
           const onx = ey / elen;
           const ony = -ex / elen;
-          let t = ((q.x - a.x) * ex + (q.y - a.y) * ey) / len2;
+          let t = ((q.x - sax) * ex + (q.y - say) * ey) / len2;
           t = Math.max(0, Math.min(1, t));
-          const cx = a.x + ex * t;
-          const cy = a.y + ey * t;
+          const cx = sax + ex * t;
+          const cy = say + ey * t;
           const dx = q.x - cx;
           const dy = q.y - cy;
           const d = Math.hypot(dx, dy);
@@ -289,6 +300,28 @@ export function collideParticles(bodies) {
       const min = a.p.r + b.p.r;
       const d2 = dx * dx + dy * dy;
       if (d2 >= min * min || d2 === 0) continue;
+      // EXP8: a ball overlapping a box's bounding box is interacting with
+      // the box's FACES (collideBoxEdges handles it). The corner contact
+      // here is spurious: a fast ball tunnels ~19px/step into the face,
+      // the two corner pushes fire in sequence and kick it sideways
+      // (measured: a ball dropped dead-centre on a 32px box gains
+      // vx=+2.54 and rolls off instead of settling). Skip the corner
+      // contact when the ball overlaps the box's bbox; a ball hitting a
+      // corner from outside the bbox still gets the corner contact.
+      if (a.body.kind === 'ball' || b.body.kind === 'ball') {
+        const ball = a.body.kind === 'ball' ? a : b;
+        const box = a.body.kind === 'ball' ? b : a;
+        if (box.body.kind === 'box' || box.body.kind === 'static') {
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (const q of box.body.parts) {
+            minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x);
+            minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
+          }
+          const r = ball.p.r;
+          if (ball.p.x > minX - r && ball.p.x < maxX + r &&
+              ball.p.y > minY - r && ball.p.y < maxY + r) continue;
+        }
+      }
       const d = Math.sqrt(d2);
       const overlap = (min - d) / d;
       const wa = a.p.pinned ? 0 : 1;

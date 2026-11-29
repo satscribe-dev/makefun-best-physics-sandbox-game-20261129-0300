@@ -26,11 +26,12 @@ function buildDomino(world) {
   const ball = makeBall(70, floor - 112, 16, '#e74c3c');
   ball.parts[0].kick(2.0, 0);
   world.addBody(ball);
-  // Ten tall, thin standing dominoes, close together: each one only has
-  // to lean ~11 degrees before gravity takes it the rest of the way, so
-  // the chain runs to the end once the ball tips the first.
+  // Ten tall, thin standing dominoes, 32px apart: at 28px the cascade
+  // ran out of energy (last two only leaned 15deg / 4deg); at 32px each
+  // falling domino builds enough speed to topple the next, and all ten
+  // fall to a uniform ~57deg. Closer spacing is worse (22px: 4/10).
   for (let i = 0; i < 10; i++) {
-    const x = 310 + i * 28;
+    const x = 310 + i * 32;
     world.addBody(makeBox(x, floor - 32, 12, 64, 0, { color: i % 2 ? BOX_COLOR_ALT : BOX_COLOR }));
   }
   // Sand mounds for colour, kept clear of the ball's run-up, and a small
