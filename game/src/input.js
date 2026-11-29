@@ -25,6 +25,9 @@ export function attachInput(canvas, handlers) {
   canvas.addEventListener('pointercancel', () => {
     handlers.up(-100, -100);
   });
+  canvas.addEventListener('pointerleave', () => {
+    handlers.leave();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     handlers.key(e.key);

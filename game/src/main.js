@@ -8,7 +8,7 @@ import { makeRng } from './random.js';
 import { World } from './world.js';
 import { ToolController } from './tools.js';
 import { buildPreset, PRESETS } from './presets.js';
-import { drawWorld, drawDragPreview } from './render.js';
+import { drawWorld, drawDragPreview, drawBrushPreview } from './render.js';
 import { attachInput } from './input.js';
 
 const params = new URLSearchParams(location.search);
@@ -123,6 +123,7 @@ attachInput(canvas, {
   down: (x, y) => tools.pointerDown(x, y),
   move: (x, y) => tools.pointerMove(x, y),
   up: (x, y) => tools.pointerUp(x, y),
+  leave: () => tools.pointerLeave(),
   key: (k) => {
     const tool = TOOLS.find((t) => t.key === k);
     if (tool) {
@@ -175,6 +176,7 @@ function frame(now) {
   }
   drawWorld(ctx, world);
   drawDragPreview(ctx, tools);
+  drawBrushPreview(ctx, tools);
   frames++;
   if (now - lastFpsAt >= 500) {
     const fps = $('stat-fps');

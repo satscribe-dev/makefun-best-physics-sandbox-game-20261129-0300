@@ -133,6 +133,31 @@ export function drawWorld(ctx, world) {
   ctx.restore();
 }
 
+// The brush ring for the paint/erase tools: sand, water and fire paint a
+// 15px circle, the eraser wipes a 30px circle — until now the player could
+// not see either size or the exact spot before painting. The ring follows
+// the pointer while hovering and while dragging, so placement is precise.
+export function drawBrushPreview(ctx, tools) {
+  if (!tools.hasPointer || !tools.hover) return;
+  const radius =
+    tools.tool === 'sand' || tools.tool === 'water' || tools.tool === 'fire'
+      ? 15
+      : tools.tool === 'eraser'
+        ? 30
+        : 0;
+  if (radius === 0) return; // ball/box/rope already have the drag preview
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.arc(tools.x, tools.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 // The ghost of the body the player is about to drop.
 export function drawDragPreview(ctx, tools) {
   if (!tools.down) return;

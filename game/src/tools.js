@@ -16,7 +16,13 @@ export class ToolController {
     this.sy = 0;
     this.x = 0;
     this.y = 0;
+    this.hover = false; // pointer is over the canvas (for the brush ring)
+    this.hasPointer = false; // pointer has moved over the canvas at least once
     this.ballColor = 0;
+  }
+
+  pointerLeave() {
+    this.hover = false;
   }
 
   setTool(id) {
@@ -41,6 +47,8 @@ export class ToolController {
   pointerMove(x, y) {
     this.x = x;
     this.y = y;
+    this.hover = true;
+    this.hasPointer = true;
     if (!this.down) return;
     if (this.tool === 'sand' || this.tool === 'water' || this.tool === 'fire') {
       this.paint(x, y);

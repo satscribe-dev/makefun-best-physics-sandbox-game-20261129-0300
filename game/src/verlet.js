@@ -119,8 +119,12 @@ export function solveConstraint(c) {
 // Keep a particle inside the world, bouncing softly off the walls.
 // friction (0..1) damps horizontal speed while the particle rests on the
 // floor: boxes grip the ground and topple when shoved, balls roll free.
+// Returns the floor-impact speed (px/step into the floor, 0 if no floor
+// contact): the caller turns a hard landing into a shake, so weight and
+// impact read true instead of passing silently.
 export function collideWalls(p, bounce = 0.3, friction = 0) {
-  if (p.pinned) return;
+  if (p.pinned) return 0;
+  let impact = 0;
   if (p.x < p.r) {
     const vx = p.x - p.px;
     p.x = p.r;
@@ -136,6 +140,7 @@ export function collideWalls(p, bounce = 0.3, friction = 0) {
     p.py = p.y + vy * bounce;
   } else if (p.y > WORLD_H - p.r) {
     const vy = p.y - p.py;
+    if (vy > 0) impact = vy;
     p.y = WORLD_H - p.r;
     p.py = p.y + vy * bounce;
     if (friction > 0) {
@@ -147,6 +152,7 @@ export function collideWalls(p, bounce = 0.3, friction = 0) {
       p.x -= vx * friction;
     }
   }
+  return impact;
 }
 
 // Circle-vs-box-edge collisions: a particle resting on a box face must

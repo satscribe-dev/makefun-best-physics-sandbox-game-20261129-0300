@@ -108,9 +108,18 @@ export class World {
       collideParticles(this.bodies);
       collideBoxEdges(this.bodies);
     }
+    let maxImpact = 0;
     for (const b of this.bodies) {
-      for (const p of b.parts) collideWalls(p, 0.3, b.kind === 'box' ? 0.9 : 0);
+      for (const p of b.parts) {
+        // A hard landing jolts the view (shake), so weight and impact read
+        // true. Threshold 8 px/step: a full-height drop lands at ~20.6, a
+        // mid-height drop at ~14.3, a gentle placement at ~1.5, a resting
+        // body at ~0.5 — only real landings shake, resting never does.
+        const imp = collideWalls(p, 0.3, b.kind === 'box' ? 0.9 : 0);
+        if (imp > maxImpact) maxImpact = imp;
+      }
     }
+    if (maxImpact > 8) this.shake = Math.min(6, this.shake + maxImpact * 0.25);
     // Balls plow through the grid: a ball dropped on sand digs through it.
     // Boxes rest on the grid instead of eating it (their corners would
     // otherwise erase every pile they stand on).
