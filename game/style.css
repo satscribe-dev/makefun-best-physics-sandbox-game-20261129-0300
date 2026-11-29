@@ -1,0 +1,84 @@
+/* Tumbleworks — dark toolbar and canvas styling. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0e1219;
+  color: #e8ecf2;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 12px;
+}
+header { text-align: center; margin-bottom: 10px; }
+header h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: #f1c40f;
+}
+header .tag { margin: 2px 0 0; color: #9aa5b5; font-size: 14px; }
+#toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  justify-content: center;
+  background: #1a212e;
+  border: 1px solid #2c3648;
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  max-width: 960px;
+  width: 100%;
+}
+#toolbar .group { display: flex; align-items: center; gap: 6px; }
+#toolbar .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #8b96a8;
+  margin-right: 2px;
+}
+#toolbar button {
+  background: #2a3345;
+  color: #e8ecf2;
+  border: 1px solid #3a465c;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+#toolbar button:hover { background: #35415a; }
+#toolbar button.active {
+  background: #f1c40f;
+  color: #1a1a1a;
+  border-color: #f1c40f;
+  font-weight: 600;
+}
+#toolbar button .key {
+  font-size: 10px;
+  color: #8b96a8;
+  margin-left: 2px;
+}
+#toolbar button.active .key { color: #5a4a00; }
+#toolbar input[type="range"] { width: 90px; accent-color: #f1c40f; }
+#gravity-value { font-size: 13px; color: #c8d0dd; min-width: 34px; }
+#game {
+  background: #161c28;
+  border: 1px solid #2c3648;
+  border-radius: 10px;
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+#stats {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #9aa5b5;
+}
+#help { color: #6b7688; font-size: 12px; margin: 6px 0 0; }

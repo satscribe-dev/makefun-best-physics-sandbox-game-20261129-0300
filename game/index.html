@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbleworks — Physics Sandbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Tumbleworks</h1>
+  <p class="tag">A physics sandbox — build it, break it, watch it tumble.</p>
+</header>
+<div id="toolbar">
+  <div class="group" id="tools">
+    <span class="label">Tools</span>
+    <button id="tool-ball" data-tool="ball">Ball <span class="key">1</span></button>
+    <button id="tool-box" data-tool="box">Box <span class="key">2</span></button>
+    <button id="tool-rope" data-tool="rope">Rope <span class="key">3</span></button>
+    <button id="tool-sand" data-tool="sand">Sand <span class="key">4</span></button>
+    <button id="tool-water" data-tool="water">Water <span class="key">5</span></button>
+    <button id="tool-fire" data-tool="fire">Fire <span class="key">6</span></button>
+    <button id="tool-bomb" data-tool="bomb">Bomb <span class="key">7</span></button>
+    <button id="tool-eraser" data-tool="eraser">Eraser <span class="key">8</span></button>
+  </div>
+  <div class="group" id="gravity">
+    <span class="label">Gravity</span>
+    <button id="grav-down" data-dir="down" class="active" title="Gravity down">&#8595;</button>
+    <button id="grav-up" data-dir="up" title="Gravity up">&#8593;</button>
+    <button id="grav-left" data-dir="left" title="Gravity left">&#8592;</button>
+    <button id="grav-right" data-dir="right" title="Gravity right">&#8594;</button>
+    <input id="gravity-strength" type="range" min="0" max="2" step="0.1" value="1" title="Gravity strength">
+    <span id="gravity-value">1.0&times;</span>
+  </div>
+  <div class="group" id="scenes">
+    <span class="label">Scenes</span>
+    <button id="preset-domino">Domino Run</button>
+    <button id="preset-tower">Tower Siege</button>
+    <button id="preset-bridge">Bridge</button>
+  </div>
+  <div class="group" id="actions">
+    <button id="btn-pause">Pause</button>
+    <button id="btn-step">Step</button>
+    <button id="btn-clear">Clear</button>
+  </div>
+</div>
+<canvas id="game" width="960" height="540"></canvas>
+<div id="stats">
+  <span id="stat-bodies">0 bodies</span>
+  <span id="stat-particles">0 particles</span>
+  <span id="stat-fps">0 fps</span>
+  <span id="stat-gravity">gravity &#8595; 1.0&times;</span>
+</div>
+<p id="help">Keys 1&ndash;8 tools &middot; Space pause &middot; S step &middot; C clear &middot; drag on the canvas to build</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
